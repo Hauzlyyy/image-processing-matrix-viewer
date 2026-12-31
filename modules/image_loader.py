@@ -26,8 +26,14 @@ def load_image(file_bytes: bytes, filename: str) -> dict:
             "Format file tidak didukung.\nGunakan JPG, JPEG, PNG, atau BMP."
         )
 
+    if not file_bytes:
+        raise ImageLoadError("Berkas gambar kosong. Silakan pilih gambar lain.")
+
     buf = np.frombuffer(file_bytes, dtype=np.uint8)
-    raw = cv2.imdecode(buf, cv2.IMREAD_UNCHANGED)  # pertahankan bit depth asli
+    try:
+        raw = cv2.imdecode(buf, cv2.IMREAD_UNCHANGED)
+    except cv2.error as exc:
+        raise ImageLoadError("Gambar tidak dapat diproses. Silakan pilih gambar lain.") from exc
     if raw is None:
         raise ImageLoadError(
             "Gambar tidak dapat diproses.\nSilakan gunakan file gambar lain."
